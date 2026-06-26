@@ -13,3 +13,4 @@ numpy>=1.26
 # Vision detection — teammate's Roboflow model
 inference-sdk>=0.9       # pip install inference-sdk
 python-multipart>=0.0.9  # FastAPI file upload support
+python-dotenv>=1.0       # auto-load .env for API keys

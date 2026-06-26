@@ -7,6 +7,15 @@ Install: pip install inference-sdk
 from __future__ import annotations
 
 import os
+from pathlib import Path
+
+# Load .env if present (works whether server is started with or without env vars)
+try:
+    from dotenv import load_dotenv
+    load_dotenv(Path(__file__).parent.parent / ".env")
+except ImportError:
+    pass
+
 ROBOFLOW_API_KEY    = os.getenv("ROBOFLOW_API_KEY", "")
 ROBOFLOW_MODEL_ID   = os.getenv("ROBOFLOW_MODEL_ID", "aerial-solar-panels/6")
 ROBOFLOW_CONFIDENCE = float(os.getenv("ROBOFLOW_CONFIDENCE", "0.25"))
@@ -74,6 +83,9 @@ def detect_from_image(image_path: str, design_plan: dict) -> list[dict]:
     # RM 1,200 per missing panel unit; adjust once teammate confirms unit
     exposure_per = 1_200
 
+    from datetime import datetime, timezone
+    ts = datetime.now(timezone.utc).isoformat()
+
     deviations: list[dict] = []
 
     # ── Panel shortfall ───────────────────────────────────────────────────────
@@ -84,43 +96,48 @@ def detect_from_image(image_path: str, design_plan: dict) -> list[dict]:
             "low"
         )
         deviations.append({
-            "id":               "DEV-VIS-001",
-            "type":             "panel_count_shortfall",
-            "location":         "site-wide",
-            "severity":         sev,
-            "magnitude":        float(missing),
-            "delay_impact_days": round(missing * 0.3, 1),
-            "exposure_myr":     missing * exposure_per,
-            "milestone_at_risk": "MS-2",
-            "milestone_name":   "Structural Complete",
+            "id":                 "DEV-VIS-001",
+            "type":               "panel_count_shortfall",
+            "location":           "site-wide",
+            "severity":           sev,
+            "magnitude":          float(missing),
+            "snapshot_timestamp": ts,          # required by draft.py
+            "delay_days":         round(missing * 0.3, 1),
+            "delay_impact_days":  round(missing * 0.3, 1),
+            "exposure_myr":       missing * exposure_per,
+            "milestone_at_risk":  "MS-2",
+            "milestone_name":     "Structural Complete",
             "detail": {
-                "plan_count":      plan_total,
-                "detected_count":  detected,
-                "missing_count":   missing,
-                "completion_pct":  completion,
-                "source":          f"roboflow:{ROBOFLOW_MODEL_ID}",
+                "plan_count":     plan_total,
+                "detected_count": detected,
+                "missing_count":  missing,
+                "completion_pct": completion,
+                "source":         f"roboflow:{ROBOFLOW_MODEL_ID}",
+                "panel_shortfall": missing,    # template placeholder
             },
         })
 
-    # ── All panels present but low confidence detections ─────────────────────
-    # Flag any detections below 0.45 conf as potentially misaligned
+    # ── Low-confidence detections → possible misalignment ────────────────────
     low_conf = [d for d in raw if d["conf"] < 0.45]
     if low_conf and missing == 0:
         deviations.append({
-            "id":               "DEV-VIS-002",
-            "type":             "pile_offset",
-            "location":         f"{len(low_conf)} panel(s) — low confidence",
-            "severity":         "low",
-            "magnitude":        float(len(low_conf)),
-            "delay_impact_days": 0.5,
-            "exposure_myr":     len(low_conf) * 500,
-            "milestone_at_risk": "MS-2",
-            "milestone_name":   "Structural Complete",
+            "id":                 "DEV-VIS-002",
+            "type":               "pile_offset",
+            "location":           f"{len(low_conf)} panel(s) — low confidence",
+            "severity":           "low",
+            "magnitude":          float(len(low_conf)),
+            "snapshot_timestamp": ts,
+            "delay_days":         0.5,
+            "delay_impact_days":  0.5,
+            "exposure_myr":       len(low_conf) * 500,
+            "milestone_at_risk":  "MS-2",
+            "milestone_name":     "Structural Complete",
             "detail": {
                 "low_conf_count": len(low_conf),
                 "threshold":      0.45,
                 "note":           "Panel detected but alignment uncertain — verify on-site",
                 "source":         f"roboflow:{ROBOFLOW_MODEL_ID}",
+                "offset_m":       0.0,         # template placeholder
             },
         })
 
