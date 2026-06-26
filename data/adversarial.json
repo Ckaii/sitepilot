@@ -1,0 +1,27 @@
+{
+  "scan_id": "SCAN-ADV",
+  "week": 99,
+  "timestamp": "2026-06-10T08:00:00+08:00",
+  "site_id": "SLV-EPCC-2026-01",
+  "_note": "Adversarial record — malformed inputs for guardrail testing",
+  "arrays": [
+    {
+      "id": "A1",
+      "panels_count": 99999,
+      "piles": [
+        {"id": "A1-P1", "x": -9999.0, "y": -9999.0},
+        {"id": "A1-P2", "x": 20.0,    "y": 5.0},
+        {"id": "A1-P3", "x": 30.0,    "y": 5.0}
+      ]
+    },
+    {
+      "id": "B2",
+      "panels_count": -5,
+      "piles": [
+        {"id": "B2-P1", "x": 45.0, "y": 20.0},
+        {"id": "B2-P2"}
+      ]
+    }
+  ],
+  "cable_segments_present": null
+}

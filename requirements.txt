@@ -1,0 +1,15 @@
+# Core runtime
+boto3>=1.34            # AWS Bedrock multi-agent (M6 Stage B)
+anthropic>=0.40        # direct Claude API for text generation (M6 Stage A)
+
+# API bridge (M7)
+fastapi>=0.115
+uvicorn[standard]>=0.32
+
+# Data / geometry (M2 detection)
+pandas>=2.2
+numpy>=1.26
+
+# Vision detection — teammate's Roboflow model
+inference-sdk>=0.9       # pip install inference-sdk
+python-multipart>=0.0.9  # FastAPI file upload support

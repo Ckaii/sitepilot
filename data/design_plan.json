@@ -1,0 +1,56 @@
+{
+  "version": "1.0",
+  "site_id": "SLV-EPCC-2026-01",
+  "site_name": "Solarvest Demo Site — Negeri Sembilan Block A",
+  "panels_per_array": 24,
+  "max_pile_offset_m": 0.5,
+  "arrays": [
+    {
+      "id": "A1", "row": 0, "col": 0,
+      "piles": [
+        {"id": "A1-P1", "x": 10.0, "y": 5.0},
+        {"id": "A1-P2", "x": 20.0, "y": 5.0},
+        {"id": "A1-P3", "x": 30.0, "y": 5.0}
+      ]
+    },
+    {
+      "id": "A2", "row": 0, "col": 1,
+      "piles": [
+        {"id": "A2-P1", "x": 10.0, "y": 20.0},
+        {"id": "A2-P2", "x": 20.0, "y": 20.0},
+        {"id": "A2-P3", "x": 30.0, "y": 20.0}
+      ]
+    },
+    {
+      "id": "B1", "row": 1, "col": 0,
+      "piles": [
+        {"id": "B1-P1", "x": 45.0, "y": 5.0},
+        {"id": "B1-P2", "x": 55.0, "y": 5.0},
+        {"id": "B1-P3", "x": 65.0, "y": 5.0}
+      ]
+    },
+    {
+      "id": "B2", "row": 1, "col": 1,
+      "piles": [
+        {"id": "B2-P1", "x": 45.0, "y": 20.0},
+        {"id": "B2-P2", "x": 55.0, "y": 20.0},
+        {"id": "B2-P3", "x": 65.0, "y": 20.0}
+      ]
+    }
+  ],
+  "cable_segments": [
+    {"id": "C-01", "from_array": "A1", "to_node": "CB-1", "required": true},
+    {"id": "C-02", "from_array": "A2", "to_node": "CB-1", "required": true},
+    {"id": "C-03", "from_array": "B1", "to_node": "CB-2", "required": true},
+    {"id": "C-04", "from_array": "B2", "to_node": "CB-2", "required": true}
+  ],
+  "combiner_boxes": ["CB-1", "CB-2"],
+  "milestone_definitions": {
+    "MS-1": {"name": "Foundation Complete",   "payment_pct": 20, "depends_on": "all_piles"},
+    "MS-2": {"name": "Structural Complete",   "payment_pct": 30, "depends_on": "all_arrays"},
+    "MS-3": {"name": "Electrical Complete",   "payment_pct": 30, "depends_on": "all_cables"},
+    "MS-4": {"name": "Commissioning",         "payment_pct": 20, "depends_on": "full_capacity"}
+  },
+  "contract_value_myr": 2500000,
+  "daily_delay_cost_myr": 8500
+}

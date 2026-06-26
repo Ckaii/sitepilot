@@ -1,0 +1,36 @@
+/* Claude warm-white theme */
+:root {
+  --bg:      #FAFAF8;
+  --surface: #FFFFFF;
+  --text:    #1A1816;
+  --text-2:  #6B6560;
+  --text-3:  #9B948C;
+  --accent:  #D97706;
+  --border:  rgba(26, 24, 22, 0.10);
+  --font: 'Inter', -apple-system, BlinkMacSystemFont, 'Helvetica Neue', sans-serif;
+}
+
+*, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+html {
+  scroll-behavior: auto;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+body {
+  font-family: var(--font);
+  background: var(--bg);
+  color: var(--text);
+  overflow-x: hidden;
+}
+
+a { text-decoration: none; color: inherit; }
+button { font-family: var(--font); cursor: pointer; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}

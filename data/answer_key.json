@@ -1,0 +1,53 @@
+{
+  "_note": "Ground-truth deviations. NOT passed to detection logic at runtime.",
+  "SCAN-W1": [
+    {
+      "pile_id": "A1-P3",
+      "type": "pile_offset",
+      "expected_x": 30.0, "expected_y": 5.0,
+      "actual_x": 31.8,   "actual_y": 5.0,
+      "offset_m": 1.8,
+      "severity": "medium"
+    }
+  ],
+  "SCAN-W2": [
+    {
+      "pile_id": "A1-P3",
+      "type": "pile_offset",
+      "expected_x": 30.0, "expected_y": 5.0,
+      "actual_x": 32.2,   "actual_y": 5.3,
+      "offset_m": 2.224,
+      "severity": "high"
+    },
+    {
+      "array_id": "B2",
+      "type": "panel_count_shortfall",
+      "expected": 24, "actual": 20,
+      "shortfall": 4,
+      "severity": "medium"
+    },
+    {
+      "cable_id": "C-04",
+      "type": "missing_cable",
+      "severity": "high"
+    }
+  ],
+  "SCAN-W3": [
+    {
+      "pile_id": "A1-P3",
+      "type": "pile_offset",
+      "expected_x": 30.0, "expected_y": 5.0,
+      "actual_x": 30.2,   "actual_y": 5.1,
+      "offset_m": 0.224,
+      "severity": "low"
+    },
+    {
+      "array_id": "B2",
+      "type": "panel_count_shortfall",
+      "expected": 24, "actual": 22,
+      "shortfall": 2,
+      "severity": "low"
+    }
+  ],
+  "SCAN-ADV": "ADVERSARIAL — should be caught and blocked by guardrail"
+}
