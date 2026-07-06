@@ -2,6 +2,7 @@ import { useState, useEffect, ReactNode } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useAuth } from '../contexts/AuthContext'
 import SiteNav from '../components/SiteNav'
+import { api as apiClient } from '../lib/api'
 
 const API = 'http://localhost:8000'
 type ScanId   = 'week1' | 'week2' | 'week3' | 'week4' | 'week5'
@@ -452,6 +453,13 @@ export default function Dashboard() {
 
   useEffect(()=>{fetch(`${API}/`).then(r=>setApiOk(r.ok)).catch(()=>setApiOk(false))},[])
   useEffect(()=>{localStorage.setItem('sp_wo',JSON.stringify(workOrders))},[workOrders])
+  // Server is the source of truth for work orders when reachable
+  useEffect(()=>{apiClient.workOrders.list().then(items=>{if(items.length>0)setWorkOrders(items as WorkOrder[])}).catch(()=>{})},[])
+
+  const patchWorkOrder=(id:string,status:WOStatus)=>{
+    setWorkOrders(prev=>prev.map(w=>w.id===id?{...w,status,updatedAt:new Date().toISOString()}:w))
+    apiClient.workOrders.patch(id,{status}).catch(()=>{}) // offline → local mirror only
+  }
 
   const bm=lang==='bm'
 
@@ -465,11 +473,19 @@ export default function Dashboard() {
       const devs:Deviation[]=dr.ok?await dr.json():[]
       if(dr.ok)setDeviations(devs)
       if(nr.ok)setNotices(await nr.json())
-      setWorkOrders(prev=>{
-        const ex=new Set(prev.map(w=>w.devId))
-        const news=devs.filter(d=>!ex.has(d.id)).map((d,i)=>({id:`WO-${String(prev.length+i+1).padStart(3,'0')}`,devId:d.id,scan,type:d.type,location:d.location,severity:d.severity,priority:PRIO[d.severity],status:'open' as WOStatus,exposure_myr:d.exposure_myr,milestone:d.milestone_at_risk,createdAt:new Date().toISOString(),updatedAt:new Date().toISOString()}))
-        return [...prev,...news]
-      })
+      // Sync pipeline-generated work orders to the server (upsert by devId);
+      // fall back to local generation when the API can't persist them.
+      const woItems=devs.map(d=>({devId:d.id,scan,type:d.type,location:d.location,severity:d.severity,priority:PRIO[d.severity],status:'open' as WOStatus,exposure_myr:d.exposure_myr,milestone:d.milestone_at_risk}))
+      try{
+        const serverList=await apiClient.workOrders.bulk(woItems)
+        setWorkOrders(serverList as WorkOrder[])
+      }catch{
+        setWorkOrders(prev=>{
+          const ex=new Set(prev.map(w=>w.devId))
+          const news=devs.filter(d=>!ex.has(d.id)).map((d,i)=>({id:`WO-${String(prev.length+i+1).padStart(3,'0')}`,devId:d.id,scan,type:d.type,location:d.location,severity:d.severity,priority:PRIO[d.severity],status:'open' as WOStatus,exposure_myr:d.exposure_myr,milestone:d.milestone_at_risk,createdAt:new Date().toISOString(),updatedAt:new Date().toISOString()}))
+          return [...prev,...news]
+        })
+      }
     }catch(e){setError(e instanceof Error?e.message:String(e))
     }finally{setLoading(false)}
   }
@@ -668,7 +684,7 @@ export default function Dashboard() {
                       <p style={{fontSize:12,fontWeight:600}}>RM {wo.exposure_myr.toLocaleString()}</p>
                       <p style={{fontSize:11,color:'#9B948C'}}>{wo.milestone}</p>
                       <p style={{fontSize:11,color:'#9B948C'}}>{new Date(wo.createdAt).toLocaleDateString(bm?'ms-MY':'en-MY')}</p>
-                      <select value={wo.status} onChange={e=>setWorkOrders(prev=>prev.map(w=>w.id===wo.id?{...w,status:e.target.value as WOStatus,updatedAt:new Date().toISOString()}:w))} style={{padding:'4px 7px',borderRadius:5,border:`1px solid ${st.border}`,background:st.bg,color:st.color,fontSize:11.5,fontFamily:'inherit',cursor:'pointer',fontWeight:600}}>
+                      <select value={wo.status} onChange={e=>patchWorkOrder(wo.id,e.target.value as WOStatus)} style={{padding:'4px 7px',borderRadius:5,border:`1px solid ${st.border}`,background:st.bg,color:st.color,fontSize:11.5,fontFamily:'inherit',cursor:'pointer',fontWeight:600}}>
                         {(['open','in_progress','resolved'] as WOStatus[]).map(s=><option key={s} value={s}>{bm?{open:'Buka',in_progress:'Dijalankan',resolved:'Selesai'}[s]:s.replace('_',' ')}</option>)}
                       </select>
                     </div>

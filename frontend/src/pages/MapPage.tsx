@@ -1,8 +1,9 @@
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useAuth } from '../contexts/AuthContext'
 import { MapContainer, TileLayer, Polygon, CircleMarker, Popup } from 'react-leaflet'
 import SiteNav from '../components/SiteNav'
+import { api } from '../lib/api'
 
 type ScanId  = 'week1'|'week2'|'week3'|'week4'|'week5'
 type Severity= 'high'|'medium'|'low'
@@ -135,8 +136,22 @@ export default function MapPage() {
   const [selectedDev, setSelectedDev] = useState<number|null>(null)
   const [viewMode, setViewMode]   = useState<'array'|'string'>('array')
   const [lang, setLang]           = useState<'en'|'bm'>('en')
+  const [serverDevs, setServerDevs] = useState<Partial<Record<ScanId, typeof DEVIATIONS['week1']>>>({})
 
-  const devs = DEVIATIONS[scan]
+  // Deviation geometry comes from the API when reachable; constants are the fallback
+  useEffect(() => {
+    api.scan(scan)
+      .then(d => setServerDevs(prev => ({
+        ...prev,
+        [scan]: d.deviations.map(v => ({
+          lat: v.lat, lon: v.lon, type: v.type,
+          sev: v.severity, label: v.label, invId: v.inv_id, action: v.action,
+        })),
+      })))
+      .catch(() => {})
+  }, [scan])
+
+  const devs = serverDevs[scan] ?? DEVIATIONS[scan]
   const statusCounts = {
     ok:  Object.keys(ARRAY_ZONES).filter(a=>arrayColor(scan,a)==='#059669').length,
     warn:Object.keys(ARRAY_ZONES).filter(a=>arrayColor(scan,a)==='#D97706').length,

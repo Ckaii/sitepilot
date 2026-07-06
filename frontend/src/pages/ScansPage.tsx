@@ -2,6 +2,7 @@ import { useState, useRef, useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useAuth } from '../contexts/AuthContext'
 import SiteNav from '../components/SiteNav'
+import { api } from '../lib/api'
 
 type ScanId  = 'week1'|'week2'|'week3'|'week4'|'week5'|'week6'
 type Severity= 'high'|'medium'|'low'
@@ -84,8 +85,27 @@ export default function ScansPage() {
   const bm = lang==='bm'
 
   const ALL: ScanId[] = hasW6 ? [...BASE_SCANS,'week6'] : BASE_SCANS
+  const [serverDets, setServerDets] = useState<Partial<Record<ScanId, DetBox[]>>>({})
+
+  // Detection boxes come from the API when reachable; constants are the fallback
+  useEffect(() => {
+    api.scan(scan)
+      .then(d => setServerDets(prev => ({
+        ...prev,
+        [scan]: d.deviations.map(v => ({
+          id: v.id, lat: v.lat, lon: v.lon,
+          // Box size by type/severity (server stores geo point; display box is a UI concern)
+          bw: v.type === 'Panel Shortfall' ? DL*1.8 : v.severity === 'high' ? DL : DS,
+          bh: v.type === 'Panel Shortfall' ? DL*1.4 : v.severity === 'high' ? DL : DS,
+          sev: v.severity, type: v.type, label: v.label,
+          invId: v.inv_id, action: v.action,
+        })),
+      })))
+      .catch(() => {})
+  }, [scan])
+
   const meta = SCAN_META[scan]
-  const dets = DETECTIONS[scan]
+  const dets = serverDets[scan] ?? DETECTIONS[scan]
   const sel  = selIdx!=null ? dets[selIdx] : null
 
   // ── Upload: real API call + animated progress ────────────────────────────

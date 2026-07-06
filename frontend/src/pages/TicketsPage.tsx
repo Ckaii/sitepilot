@@ -1,5 +1,6 @@
-import { useState, useMemo } from 'react'
+import { useState, useMemo, useEffect } from 'react'
 import SiteNav from '../components/SiteNav'
+import { api } from '../lib/api'
 
 type ScanId   = 'week1'|'week2'|'week3'|'week4'|'week5'
 type Severity = 'high'|'medium'|'low'
@@ -52,6 +53,25 @@ export default function TicketsPage() {
   const [lang]         = useState<Lang>('en')
   const bm             = lang === 'bm'
   const [tickets, setTickets] = useState<Ticket[]>(loadTickets)
+  const [serverOk, setServerOk] = useState(false)
+
+  // Server is the source of truth when reachable; seed it from local/demo data once.
+  useEffect(() => {
+    api.workOrders.list()
+      .then(async items => {
+        if (items.length > 0) {
+          setTickets(items as Ticket[]); saveTickets(items as Ticket[])
+        } else {
+          const local = loadTickets()
+          try {
+            const synced = await api.workOrders.bulk(local.map(({ id, createdAt, updatedAt, ...rest }) => rest))
+            if (synced.length > 0) { setTickets(synced as Ticket[]); saveTickets(synced as Ticket[]) }
+          } catch { /* not authed / offline — keep local */ }
+        }
+        setServerOk(true)
+      })
+      .catch(() => setServerOk(false))
+  }, [])
   const [filterSev,  setFilterSev]  = useState<Severity|'all'>('all')
   const [filterSt,   setFilterSt]   = useState<Status|'all'>('all')
   const [filterScan, setFilterScan] = useState<ScanId|'all'>('all')
@@ -92,10 +112,12 @@ export default function TicketsPage() {
   function updateStatus(id:string, st:Status) {
     const next = tickets.map(t=>t.id===id?{...t,status:st,updatedAt:new Date().toISOString()}:t)
     setTickets(next); saveTickets(next)
+    api.workOrders.patch(id, { status: st }).catch(()=>{})   // offline → local mirror only
   }
   function updateNote(id:string, note:string) {
     const next = tickets.map(t=>t.id===id?{...t,note,updatedAt:new Date().toISOString()}:t)
     setTickets(next); saveTickets(next)
+    api.workOrders.patch(id, { note }).catch(()=>{})
   }
 
   const selSev: (Severity|'all')[] = ['all','high','medium','low']
@@ -173,6 +195,12 @@ export default function TicketsPage() {
             style={{padding:'5px 12px',borderRadius:5,border:'1px solid rgba(26,24,22,0.12)',background:'#FFF',fontSize:11.5,fontFamily:'inherit',outline:'none',minWidth:200}}/>
 
           <div style={{flex:1}}/>
+          <span style={{fontSize:10.5,fontWeight:600,padding:'3px 9px',borderRadius:10,
+            background:serverOk?'#F0FDF4':'rgba(26,24,22,0.05)',
+            color:serverOk?'#059669':'#9B948C',
+            border:`1px solid ${serverOk?'#BBF7D0':'rgba(26,24,22,0.10)'}`}}>
+            {serverOk?'● Server synced':'○ Local mode'}
+          </span>
           <span style={{fontSize:11.5,color:'#9B948C'}}>{filtered.length} {bm?'tiket':'tickets'}</span>
 
           <button onClick={()=>setShowNew(true)}
@@ -286,15 +314,22 @@ export default function TicketsPage() {
                 <button onClick={()=>setShowNew(false)} style={{padding:'7px 16px',borderRadius:6,border:'1px solid rgba(26,24,22,0.14)',background:'#FFF',fontSize:12,cursor:'pointer',fontFamily:'inherit',color:'#6B6560'}}>
                   {bm?'Batal':'Cancel'}
                 </button>
-                <button onClick={()=>{
-                  const next=[...tickets,{
-                    id:`WO-${String(tickets.length+1).padStart(4,'0')}`,
+                <button onClick={async()=>{
+                  const draft={
                     devId:`DEV-MANUAL-${Date.now()}`,scan:'week5' as ScanId,
                     type:'pile_offset',location:'Manual',severity:'medium' as Severity,
+                    priority:'medium',
                     status:'open' as Status,exposure_myr:0,milestone:'MS-1',
-                    createdAt:new Date().toISOString(),updatedAt:new Date().toISOString(),
                     note:newNote,
-                  }]
+                  }
+                  let created:Ticket
+                  try{
+                    created=await api.workOrders.create(draft as never) as Ticket
+                  }catch{
+                    created={...draft,id:`WO-${String(tickets.length+1).padStart(4,'0')}`,
+                      createdAt:new Date().toISOString(),updatedAt:new Date().toISOString()} as Ticket
+                  }
+                  const next=[...tickets,created]
                   setTickets(next);saveTickets(next);setShowNew(false);setNewNote('')
                 }} style={{padding:'7px 16px',borderRadius:6,border:'none',background:'#1A1816',color:'#FFF',fontSize:12,fontWeight:600,cursor:'pointer',fontFamily:'inherit'}}>
                   {bm?'Simpan':'Create Ticket'}

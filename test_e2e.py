@@ -197,6 +197,86 @@ else:
 
 
 # ════════════════════════════════════════════════════════════════════════════
+# 2b. ENTERPRISE ENDPOINTS — auth, catalog, telemetry, work orders
+# ════════════════════════════════════════════════════════════════════════════
+section("2b. Enterprise Endpoints")
+
+if not requests:
+    skip("Enterprise endpoint tests (requests not installed)")
+else:
+    token = None
+
+    # Auth
+    try:
+        data = post("/auth/login", json={"username": "demo", "password": "sitepilot2026"})
+        token = data["token"]
+        ok("POST /auth/login  →  token issued")
+        r = requests.post(f"{BASE_URL}/auth/login", json={"username": "x", "password": "y"}, timeout=8)
+        assert r.status_code == 401
+        ok("POST /auth/login (bad creds)  →  401 rejected")
+    except Exception as e:
+        fail("POST /auth/login", str(e))
+
+    # Catalog
+    try:
+        data = get("/site")
+        assert data["site_id"] and data["array_zones"] and data["milestones"]
+        ok(f"GET /site  →  {data['site_id']} · {len(data['array_zones'])} arrays · {len(data['milestones'])} milestones")
+    except Exception as e:
+        fail("GET /site", str(e))
+
+    try:
+        data = get("/scans/week2")
+        assert len(data["deviations"]) == 3
+        ok(f"GET /scans/week2  →  {data['label']} · {len(data['deviations'])} deviations")
+    except Exception as e:
+        fail("GET /scans/{id}", str(e))
+
+    try:
+        data = get("/schedule")
+        assert len(data["activities"]) == 6 and len(data["milestones"]) == 4
+        ok(f"GET /schedule  →  {len(data['activities'])} activities · contract RM {data['contract_myr']:,}")
+    except Exception as e:
+        fail("GET /schedule", str(e))
+
+    # Live telemetry
+    try:
+        data = get("/sensors")
+        k = data["kpis"]
+        assert k["irradiance_wm2"] >= 0 and len(data["gen_planned"]) == 13
+        ok(f"GET /sensors  →  {k['irradiance_wm2']} W/m² · PR {k['pr_pct']}% · demo_clock={data['demo_clock']}")
+    except Exception as e:
+        fail("GET /sensors", str(e))
+
+    # Work orders CRUD (auth-gated)
+    try:
+        r = requests.post(f"{BASE_URL}/work-orders", json={
+            "devId": "E2E-NOAUTH", "scan": "week2", "type": "t", "location": "l", "severity": "low"},
+            timeout=8)
+        assert r.status_code == 401
+        ok("POST /work-orders (no token)  →  401 rejected")
+    except Exception as e:
+        fail("work-orders auth gate", str(e))
+
+    if token:
+        H = {"Authorization": f"Bearer {token}"}
+        try:
+            wo = post("/work-orders", json={
+                "devId": f"E2E-{int(time.time())}", "scan": "week2", "type": "pile_offset",
+                "location": "A1-P3", "severity": "high", "priority": "urgent",
+                "exposure_myr": 1000, "milestone": "MS-1"}, headers=H)
+            patched = requests.patch(f"{BASE_URL}/work-orders/{wo['id']}",
+                                     json={"status": "resolved"}, headers=H, timeout=8).json()
+            assert patched["status"] == "resolved"
+            listed = get("/work-orders")
+            ok(f"WO create/patch/list  →  {wo['id']} resolved · {len(listed)} total on server")
+        except Exception as e:
+            fail("work-orders CRUD", str(e))
+    else:
+        skip("work-orders CRUD (no token)")
+
+
+# ════════════════════════════════════════════════════════════════════════════
 # 3. ROBOFLOW VISION MODEL
 # ════════════════════════════════════════════════════════════════════════════
 section("3. Roboflow Vision Model  (aerial-solar-panels/6)")

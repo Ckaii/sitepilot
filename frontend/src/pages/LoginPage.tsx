@@ -10,16 +10,15 @@ export default function LoginPage() {
   const { login } = useAuth()
   const nav = useNavigate()
 
-  const submit = (e: FormEvent) => {
+  const submit = async (e: FormEvent) => {
     e.preventDefault()
     setLoading(true)
-    setTimeout(()=>{
-      if (login(user, pass)) {
-        nav('/dashboard')
-      } else {
-        setErr(true); setPass(''); setLoading(false)
-      }
-    }, 420)
+    const ok = await login(user, pass)
+    if (ok) {
+      nav('/dashboard')
+    } else {
+      setErr(true); setPass(''); setLoading(false)
+    }
   }
 
   const FEATURES = [
