@@ -1,7 +1,7 @@
 {
   "version": "1.0",
-  "site_id": "SLV-EPCC-2026-01",
-  "site_name": "Solarvest Demo Site — Negeri Sembilan Block A",
+  "site_id": "SEN-EPCC-2026-01",
+  "site_name": "Senawang Solar Farm — Negeri Sembilan Block A",
   "panels_per_array": 24,
   "max_pile_offset_m": 0.5,
   "arrays": [

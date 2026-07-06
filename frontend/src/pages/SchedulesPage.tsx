@@ -68,7 +68,7 @@ export default function SchedulesPage() {
   const totalPaidRm = CONTRACT_RM * totalPaid / 100
 
   return (
-    <div style={{minHeight:'100vh',display:'flex',flexDirection:'column',fontFamily:"'Inter',-apple-system,sans-serif",color:'#1A1816',background:'#F0EFED'}}>
+    <div className="page-enter" style={{minHeight:'100vh',display:'flex',flexDirection:'column',fontFamily:"'Inter',-apple-system,sans-serif",color:'#1A1816',background:'#F0EFED'}}>
       <SiteNav active='schedules' lang={lang}/>
 
       <div style={{padding:'16px 24px',maxWidth:1380,margin:'0 auto',width:'100%'}}>
@@ -76,7 +76,7 @@ export default function SchedulesPage() {
         {/* ── KPI bar ───────────────────────────────────────────────── */}
         <div style={{display:'grid',gridTemplateColumns:'repeat(4,1fr)',gap:10,marginBottom:16}}>
           {[
-            {l:bm?'Nilai Kontrak':'Contract Value',  v:'RM 2,500,000', sub:'SLV-EPCC-2026-01',        c:'#1A1816'},
+            {l:bm?'Nilai Kontrak':'Contract Value',  v:'RM 2,500,000', sub:'SEN-EPCC-2026-01',        c:'#1A1816'},
             {l:bm?'Dibayar':'Paid to Date',          v:`RM ${totalPaidRm.toLocaleString()}`, sub:`${totalPaid}% of contract value`, c:'#059669'},
             {l:bm?'Pencapaian Seterusnya':'Next Milestone', v:'MS-3 · Wk 9', sub:'Electrical Complete · 30%', c:'#D97706'},
             {l:bm?'Tempoh Baki':'Remaining',         v:'7.2 weeks',     sub:`${WEEKS} week schedule`,  c:'#1A1816'},

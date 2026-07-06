@@ -2,7 +2,7 @@
   "scan_id": "SCAN-W2",
   "week": 2,
   "timestamp": "2026-05-27T08:00:00+08:00",
-  "site_id": "SLV-EPCC-2026-01",
+  "site_id": "SEN-EPCC-2026-01",
   "arrays": [
     {
       "id": "A1",

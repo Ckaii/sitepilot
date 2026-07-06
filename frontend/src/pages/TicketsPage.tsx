@@ -103,7 +103,7 @@ export default function TicketsPage() {
   const selScan:(ScanId|'all')[]   = ['all','week1','week2','week3','week4','week5']
 
   return (
-    <div style={{minHeight:'100vh',display:'flex',flexDirection:'column',fontFamily:"'Inter',-apple-system,sans-serif",color:'#1A1816',background:'#F0EFED'}}>
+    <div className="page-enter" style={{minHeight:'100vh',display:'flex',flexDirection:'column',fontFamily:"'Inter',-apple-system,sans-serif",color:'#1A1816',background:'#F0EFED'}}>
       <SiteNav active='tickets' lang={lang}/>
 
       <div style={{padding:'16px 24px',maxWidth:1380,margin:'0 auto',width:'100%'}}>

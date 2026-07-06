@@ -80,11 +80,11 @@ const PRIO     :Record<Severity,WorkOrder['priority']>={high:'urgent',medium:'hi
 const ALL_SCANS:ScanId[]=['week1','week2','week3','week4','week5']
 const WO_ST    :Record<WOStatus,{bg:string;color:string;border:string}>={open:{bg:'#FEF2F2',color:'#DC2626',border:'#FECACA'},in_progress:{bg:'#FFF7ED',color:'#EA580C',border:'#FED7AA'},resolved:{bg:'#F0FDF4',color:'#16A34A',border:'#BBF7D0'}}
 
-// ── Widget wrapper (Sitemark-style card) ──────────────────────────────────────
+// ── Widget wrapper (dashboard card) ───────────────────────────────────────────
 
 function Widget({ title, subtitle, toolbar, children, style }: { title:string; subtitle?:string; toolbar?:ReactNode; children:ReactNode; style?:React.CSSProperties }) {
   return (
-    <div style={{ background:'#FFFFFF',borderRadius:12,border:'1px solid rgba(26,24,22,0.08)',overflow:'hidden',display:'flex',flexDirection:'column',...style }}>
+    <div className="widget" style={{ background:'#FFFFFF',borderRadius:12,border:'1px solid rgba(26,24,22,0.08)',overflow:'hidden',display:'flex',flexDirection:'column',...style }}>
       <div style={{ display:'flex',alignItems:'center',justifyContent:'space-between',padding:'13px 16px 8px',flexShrink:0 }}>
         <div>
           <p style={{ fontSize:13,fontWeight:600,color:'#1A1816' }}>{title}</p>
@@ -487,7 +487,7 @@ export default function Dashboard() {
   const resolvedIssues=scanWOs.filter(w=>w.status==='resolved').length
 
   return (
-    <div style={{minHeight:'100vh',background:'#F0EFed',fontFamily:"'Inter',-apple-system,sans-serif",color:'#1A1816'}}>
+    <div className="page-enter" style={{minHeight:'100vh',background:'#F0EFed',fontFamily:"'Inter',-apple-system,sans-serif",color:'#1A1816'}}>
 
       <div className="no-print" style={{position:'sticky',top:0,zIndex:100}}>
         <SiteNav active='dashboard' lang={lang} onLangChange={setLang} apiOk={apiOk} subnav={
@@ -704,7 +704,7 @@ export default function Dashboard() {
           @page { margin:18mm 14mm; size:A4; }
           /* Print header */
           body::before {
-            content:'SitePilot  ·  SLV-EPCC-2026-01  ·  Senawang 43 MWp  ·  Printed ${new Date().toLocaleDateString('en-MY')}';
+            content:'SitePilot  ·  SEN-EPCC-2026-01  ·  Senawang 43 MWp  ·  Printed ${new Date().toLocaleDateString('en-MY')}';
             display:block; font-family:Inter,sans-serif; font-size:10px; color:#9B948C;
             padding-bottom:10px; border-bottom:1px solid #E5E3E1; margin-bottom:18px;
           }

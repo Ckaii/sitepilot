@@ -156,7 +156,7 @@ export default function ScansPage() {
   }
 
   return (
-    <div style={{height:'100vh',display:'flex',flexDirection:'column',fontFamily:"'Inter',-apple-system,sans-serif",color:'#1A1816',background:'#F0EFED'}}>
+    <div className="page-enter" style={{height:'100vh',display:'flex',flexDirection:'column',fontFamily:"'Inter',-apple-system,sans-serif",color:'#1A1816',background:'#F0EFED'}}>
 
       <SiteNav active='scans' lang={lang} onLangChange={setLang} subnav={
         <button onClick={()=>nav('/map')}

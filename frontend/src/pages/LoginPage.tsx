@@ -60,7 +60,7 @@ export default function LoginPage() {
           {/* Main copy */}
           <div style={{marginBottom:48}}>
             <p style={{fontSize:13,fontWeight:600,letterSpacing:'0.09em',textTransform:'uppercase',color:'rgba(255,255,255,0.35)',marginBottom:20}}>
-              MAIC Nexus 2026 · T1 — AI for Clean Energy
+              Detect · Prioritize · Draft · Guard · Act
             </p>
             <h1 style={{fontSize:'clamp(28px,3.2vw,40px)',fontWeight:700,letterSpacing:'-0.035em',lineHeight:1.1,color:'#FAFAF8',marginBottom:16}}>
               From drone scan<br/>to approved action.

@@ -51,7 +51,7 @@ export default function SensorsPage() {
   const bm = lang==='bm'
 
   return (
-    <div style={{minHeight:'100vh',display:'flex',flexDirection:'column',fontFamily:"'Inter',-apple-system,sans-serif",color:'#1A1816',background:'#F0EFED'}}>
+    <div className="page-enter" style={{minHeight:'100vh',display:'flex',flexDirection:'column',fontFamily:"'Inter',-apple-system,sans-serif",color:'#1A1816',background:'#F0EFED'}}>
 
       <SiteNav active='operations' lang={lang} onLangChange={setLang} subnav={
         <span style={{fontSize:11,color:'#059669',background:'#F0FDF4',border:'1px solid #BBF7D0',padding:'3px 10px',borderRadius:12,fontWeight:600}}>
@@ -82,7 +82,7 @@ export default function SensorsPage() {
             <div style={{display:'flex',justifyContent:'space-between',alignItems:'flex-start',marginBottom:12}}>
               <div>
                 <p style={{fontSize:13,fontWeight:600}}>{bm?'Penjanaan Harian':'Daily Generation'}</p>
-                <p style={{fontSize:11,color:'#9B948C',marginTop:1}}>SLV-EPCC-2026-01 · Jun 22, 2026 · 43 MWp capacity</p>
+                <p style={{fontSize:11,color:'#9B948C',marginTop:1}}>SEN-EPCC-2026-01 · Jun 22, 2026 · 43 MWp capacity</p>
               </div>
               <div style={{display:'flex',gap:16,alignItems:'center'}}>
                 {[['#1D4ED8','Actual'],['#9B948C','Planned'],['#D97706','Forecast']].map(([c,l])=>(

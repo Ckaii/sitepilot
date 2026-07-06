@@ -8,15 +8,15 @@ type Align = 'left' | 'right' | 'center'
 const SECTIONS = [
   {
     id: 'hero', align: 'left' as Align,
-    eyebrow: 'Solar construction intelligence · MAIC Nexus T1',
+    eyebrow: 'Solar construction intelligence',
     headline: ['From insight', 'to action.'],
     body: 'SitePilot monitors your solar farm build in real time — detecting every deviation, pricing the delay, and dispatching corrective notices before problems compound.',
   },
   {
     id: 'problem', align: 'left' as Align,
     eyebrow: 'The cost of late detection',
-    stat: 'RM 2.5B',
-    statLabel: "Solarvest's EPCC order book — delays compound daily at RM 8,500/day",
+    stat: 'RM 8,500',
+    statLabel: 'per day of milestone delay — locked in before anyone on site notices',
     headline: ['Problems surface', 'too late.'],
     body: 'Manual site checks happen weekly at best. By the time a pile offset is flagged, rework costs and milestone slip are already locked in. SitePilot closes that gap to hours.',
   },
@@ -34,9 +34,9 @@ const SECTIONS = [
   },
   {
     id: 'cta', align: 'center' as Align, cta: true,
-    eyebrow: 'MAIC Nexus T1 · AI for Clean Energy · Solarvest',
+    eyebrow: 'Built for Southeast Asia',
     headline: ["Built for Malaysia's", '12.62 GWp.'],
-    body: "Sitemark proved the category in Europe. SitePilot brings it to Southeast Asia — with local language support, Malaysia-specific milestone structures, and an autonomous execution layer Sitemark doesn't claim to have.",
+    body: 'Bilingual EN/BM interface, RM-denominated exposure tracking, Malaysian milestone payment structures — and an autonomous execution layer that turns every scan into accountable action.',
   },
 ] as const
 
@@ -110,7 +110,7 @@ export default function LandingPage() {
           {[
             { label: 'How it works', scroll: 1.2 },
             { label: 'Agents',       scroll: 2.4 },
-            { label: 'For Solarvest', scroll: 4.0 },
+            { label: 'For Malaysia', scroll: 4.0 },
           ].map(({ label, scroll }) => (
             <li key={label}>
               <span
@@ -263,7 +263,7 @@ export default function LandingPage() {
       {/* ── Stats strip ──────────────────────────────────────── */}
       <div style={{position:'relative',zIndex:3,background:'#1A1816',padding:'32px 8%'}}>
         <p style={{fontSize:11,fontWeight:600,letterSpacing:'0.10em',color:'rgba(255,255,255,0.4)',textTransform:'uppercase',marginBottom:24,textAlign:'center'}}>
-          Demo — Senawang 43 MWp EPCC · Solarvest × LBS Bina
+          Live demo — Senawang 43 MWp EPCC · Negeri Sembilan
         </p>
         <div style={{display:'flex',justifyContent:'center',gap:0,flexWrap:'wrap'}}>
           {STATS.map((s,i)=>(
@@ -325,7 +325,7 @@ export default function LandingPage() {
       }}>
         <div>
           <p style={{fontSize:14,fontWeight:700,color:'#1A1816',marginBottom:3}}>SitePilot</p>
-          <p style={{ fontSize: 12, color: '#9B948C' }}>MAIC Nexus 2026 · Track 1 — AI for Clean Energy · Targeting Solarvest</p>
+          <p style={{ fontSize: 12, color: '#9B948C' }}>Solar construction intelligence · Detect → Prioritize → Draft → Guard → Act</p>
         </div>
         <div style={{textAlign:'right'}}>
           <p style={{ fontSize: 12, color: '#9B948C', marginBottom:2 }}>Built with Claude claude-opus-4-8 · FastAPI · React · react-leaflet</p>

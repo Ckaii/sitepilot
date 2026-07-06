@@ -145,7 +145,7 @@ export default function MapPage() {
   const selDev = selectedDev!=null ? devs[selectedDev] : null
 
   return (
-    <div style={{height:'100vh',display:'flex',flexDirection:'column',fontFamily:"'Inter',-apple-system,sans-serif",color:'#1A1816'}}>
+    <div className="page-enter" style={{height:'100vh',display:'flex',flexDirection:'column',fontFamily:"'Inter',-apple-system,sans-serif",color:'#1A1816'}}>
 
       <SiteNav active='map' lang={lang} onLangChange={setLang} subnav={
         <>
@@ -187,7 +187,7 @@ export default function MapPage() {
 
           {/* Site summary */}
           <div style={{padding:'14px 16px 0'}}>
-            <p style={{fontSize:13,fontWeight:700,marginBottom:1}}>SLV-EPCC-2026-01</p>
+            <p style={{fontSize:13,fontWeight:700,marginBottom:1}}>SEN-EPCC-2026-01</p>
             <p style={{fontSize:11,color:'#9B948C',marginBottom:10}}>Senawang, Negeri Sembilan · {SCAN_DATES[scan]}</p>
 
             <div style={{display:'grid',gridTemplateColumns:'1fr 1fr 1fr',gap:5,marginBottom:14}}>

@@ -1,4 +1,4 @@
-import { ReactNode } from 'react'
+import { ReactNode, useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useAuth } from '../contexts/AuthContext'
 
@@ -27,6 +27,11 @@ export default function SiteNav({ active, lang, onLangChange, apiOk, subnav }: S
   const { logout } = useAuth()
   const bm = lang === 'bm'
 
+  useEffect(() => {
+    const tab = TABS.find(t => t.id === active)
+    document.title = `SitePilot — ${tab ? tab.en : 'Dashboard'}`
+  }, [active])
+
   return (
     <>
       {/* ── Top bar ───────────────────────────────────────────────── */}
@@ -42,8 +47,8 @@ export default function SiteNav({ active, lang, onLangChange, apiOk, subnav }: S
             SitePilot
           </span>
           <span style={{color:'rgba(26,24,22,0.15)'}}>/</span>
-          <span style={{fontSize:13,color:'#1A1816',fontWeight:500}}>SLV-EPCC-2026-01</span>
-          <span style={{fontSize:12,color:'#9B948C'}}>Solarvest · Negeri Sembilan Block A</span>
+          <span style={{fontSize:13,color:'#1A1816',fontWeight:500}}>SEN-EPCC-2026-01</span>
+          <span style={{fontSize:12,color:'#9B948C'}}>Senawang 43 MWp · Negeri Sembilan</span>
         </div>
         <div style={{display:'flex',alignItems:'center',gap:10}}>
           {apiOk !== undefined && (
